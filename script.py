@@ -5,18 +5,26 @@ from email.message import EmailMessage
 
 
 def send_mail(workflow_name, repo_name, workflow_run_id):
-    sender_email = os.environ["SENDER_EMAIL"]
-    sender_password = os.environ["SENDER_PASSWORD"]
-    receiver_email = os.environ["RECEIVER_EMAIL"]
+    mail_settings = {
+        name: os.environ.get(name, "")
+        for name in ("SENDER_EMAIL", "SENDER_PASSWORD", "RECEIVER_EMAIL")
+    }
+    missing = [name for name, value in mail_settings.items() if not value.strip()]
+    if missing:
+        raise SystemExit(f"Missing mail settings: {', '.join(missing)}")
+
+    sender_email = mail_settings["SENDER_EMAIL"]
+    sender_password = mail_settings["SENDER_PASSWORD"]
+    receiver_email = mail_settings["RECEIVER_EMAIL"]
 
     msg = EmailMessage()
     msg["From"] = sender_email
     msg["To"] = receiver_email
-    msg["Subject"] = f"Workflow {workflow_name} failed for repo {repo_name}"
+    msg["Subject"] = f"Test email from {repo_name}"
     msg.set_content(
-        f"The workflow {workflow_name} failed for repository {repo_name}.\n"
+        f"This test email was sent by the manually triggered workflow {workflow_name} in {repo_name}.\n"
         f"Run ID: {workflow_run_id}\n"
-        "Please check the logs for details."
+        "Check the workflow run for details."
     )
 
     with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as server:

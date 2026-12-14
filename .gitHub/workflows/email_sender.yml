@@ -1,33 +1,29 @@
-name: "Send email after working"
+name: Send test email
 
 on:
-    workflow_dispatch:
+  workflow_dispatch:
 
-jobs: 
-   send_email:
-       runs-on: ubantu-latest
-       steps:
-         - name: "Checkout code"
-           uses: actions/Checkout@v2
+permissions:
+  contents: read
 
-         - name: "Setup python env"
-           uses: actions/setup-paython@v2
-           with:
-               python-version: '3.x'
-            
-         - name: "Install Dependencies"
-           run: |
-               python -m pip install --upgrade pip
-               pip install smtplib email
-             
-         - name: "Send mail by executing python script"
-           run: python script.py 
-           env:
-             WORKFLOW_NAME: ${{ githun.workflow}}
-             REPO_NAME: ${{ github.repository}}
-             WORKFLOW_RUN_ID: ${{ github.run_Id}} 
-             SENDER_PASSWORD: ${{ secreats.SENDER_PASSWORD}}
-             SENDER_EMAIL: ${{ secreats.SENDER_EMAIL}}
-             RECEIVER_EMAIL: ${{ secreats.RECEIVER_EMAIL}}
+jobs:
+  send_email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
 
-             
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Send email
+        run: python script.py
+        env:
+          WORKFLOW_NAME: ${{ github.workflow }}
+          REPO_NAME: ${{ github.repository }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+          SENDER_PASSWORD: ${{ secrets.SENDER_PASSWORD }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
