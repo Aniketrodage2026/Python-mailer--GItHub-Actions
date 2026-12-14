@@ -1,38 +1,35 @@
-import smtplib
-from email.mine.multipart import MIMEMultipart # MIMEMultipart is used to create a multipart email message
-from email.mine.multipart import MiMEMultipart # MIMEMultipart is used to create a multipart email message
-
 import os
-
-def send_mail(workflow_name,repo_name,workflow_run_id):
-    # Email detils
-    sender_email= os.getenv('SENDER_EMAIL')
-    sender_password= os.getenv('SENDER_PASSWORD')
-    receiver_email= os.getenv("RECEIVER_EMAIL")
-
-    # Email message 
-
-    subject= f"Workflow {workflow_name} failed for  repo {repo_name}"
-    body= f"HI, the workflow {workflow_name} failed for the repo {repo_name}. Please  check the  logs for more   details.\nMore Details : \nRun_ID: {workflow_run_id}"
+import smtplib
+import ssl
+from email.message import EmailMessage
 
 
-    msg= MIMEMultipart()
-    msg['From']=sender_email
-    msg['To']= receiver_email
-    msg['Subject']= subject
-    msg.attach(MIMETEXT(body,'plain'))
+def send_mail(workflow_name, repo_name, workflow_run_id):
+    sender_email = os.environ["SENDER_EMAIL"]
+    sender_password = os.environ["SENDER_PASSWORD"]
+    receiver_email = os.environ["RECEIVER_EMAIL"]
 
-    try:
-        server= smtplib.SMTP('smtp.gmail.com',587)
-        server.starttls()
-        server.login(sender_email,sender_password)
-        text= msg.as_string()
-        server.sendmail(sender_email,receiver_email,text)
-        server.quit()
+    msg = EmailMessage()
+    msg["From"] = sender_email
+    msg["To"] = receiver_email
+    msg["Subject"] = f"Workflow {workflow_name} failed for repo {repo_name}"
+    msg.set_content(
+        f"The workflow {workflow_name} failed for repository {repo_name}.\n"
+        f"Run ID: {workflow_run_id}\n"
+        "Please check the logs for details."
+    )
 
-        print('Email send  Successfully')
-        except Exception as e:
-            print(f'Error:{e}')
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as server:
+        server.starttls(context=ssl.create_default_context())
+        server.login(sender_email, sender_password)
+        server.send_message(msg)
+
+    print("Email sent successfully")
 
 
-send_mail(os.getenv('WORKFLOW_NAME'),os.getenv('REPO_NAME'),os.getenv('WORKFLOW_RUN_ID'))
+if __name__ == "__main__":
+    send_mail(
+        os.environ["WORKFLOW_NAME"],
+        os.environ["REPO_NAME"],
+        os.environ["WORKFLOW_RUN_ID"],
+    )

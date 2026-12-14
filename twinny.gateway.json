@@ -1,0 +1,59 @@
+{
+  "listen": {
+    "host": "127.0.0.1",
+    "port": 8765
+  },
+  "auth": {
+    "tokenEnv": "TWINNY_GATEWAY_TOKEN"
+  },
+  "providers": {
+    "local-ollama": {
+      "provider": "ollama",
+      "apiProtocol": "http",
+      "apiHostname": "127.0.0.1",
+      "apiPort": 11434
+    }
+  },
+  "models": [
+    {
+      "alias": "chat",
+      "provider": "local-ollama",
+      "model": "qwen2.5-coder:7b",
+      "capabilities": [
+        "chat"
+      ]
+    },
+    {
+      "alias": "coder",
+      "provider": "local-ollama",
+      "model": "codellama:7b-code",
+      "capabilities": [
+        "fim"
+      ]
+    },
+    {
+      "alias": "embed",
+      "provider": "local-ollama",
+      "model": "nomic-embed-text",
+      "capabilities": [
+        "embeddings"
+      ]
+    }
+  ],
+  "teamDefaults": {
+    "chat": "chat",
+    "fim": "coder",
+    "embeddings": "embed"
+  },
+  "limits": {
+    "maxActiveRequests": 4,
+    "queue": {
+      "maxWaiting": 8,
+      "fimWaitMs": 500,
+      "chatWaitMs": 15000
+    },
+    "requestDeadlineMs": 120000,
+    "maxBodyBytes": 8388608,
+    "shutdownGraceMs": 5000
+  }
+}
