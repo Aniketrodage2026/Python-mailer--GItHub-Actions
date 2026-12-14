@@ -1,4 +1,4 @@
-name: Send test email
+name: "Send test email"
 
 on:
   workflow_dispatch:
